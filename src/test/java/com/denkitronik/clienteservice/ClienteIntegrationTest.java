@@ -34,7 +34,13 @@ class ClienteIntegrationTest {
 
     @BeforeAll
     static void iniciarPostgres() {
-        assumeTrue(DockerClientFactory.instance().isDockerAvailable(), "Docker no disponible");
+                boolean hayDocker;
+        try {
+            hayDocker = DockerClientFactory.instance().isDockerAvailable();
+        } catch (Exception e) {
+            hayDocker = false;
+        }
+        assumeTrue(hayDocker, "Docker no disponible");
         postgres = new GenericContainer<>(DockerImageName.parse("postgres:16"))
                 .withEnv("POSTGRES_DB", "testdb")
                 .withEnv("POSTGRES_USER", "test")
