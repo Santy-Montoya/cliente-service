@@ -29,7 +29,7 @@ public class Cliente {
 
     @NotEmpty(message = "El email no puede estar vacío")
     @Email(message = "El email no tiene un formato válido")
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String email;
 
     @Column(name = "create_at")
