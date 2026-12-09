@@ -11,6 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -118,7 +121,8 @@ class ClienteRestControllerTest {
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(invalido))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.nombre").exists())
-                .andExpect(jsonPath("$.email").exists());
+                .andExpect(jsonPath("$.email").exists())
+                .andExpect(jsonPath("$.errors").isArray());
         verify(clienteService, never()).save(any(Cliente.class));
     }
 
@@ -171,5 +175,15 @@ class ClienteRestControllerTest {
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.error").value("Internal Server Error"))
                 .andExpect(jsonPath("$.mensaje", not(containsString("boom"))));
+    }
+
+    @Test
+    void listarClientesPaginadosDevuelve200ConPage() throws Exception {
+        when(clienteService.findAll(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(crearCliente(1L)), PageRequest.of(0, 4), 1));
+        mockMvc.perform(get(URL + "/page/0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].nombre").value("Linus"))
+                .andExpect(jsonPath("$.totalElements").value(1));
     }
 }

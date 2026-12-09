@@ -10,7 +10,9 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -35,15 +37,18 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respuesta);
     }
 
-    // 400 - Datos inválidos: mapa campo -> mensaje
+    // 400 - Datos inválidos: campo -> mensaje, y además la lista "errors"
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>> manejarValidacion(MethodArgumentNotValidException ex) {
-        Map<String, String> errores = new HashMap<>();
+    public ResponseEntity<Map<String, Object>> manejarValidacion(MethodArgumentNotValidException ex) {
+        Map<String, Object> respuesta = new HashMap<>();
+        List<String> errors = new ArrayList<>();
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
-            errores.put(error.getField(), error.getDefaultMessage());
+            respuesta.put(error.getField(), error.getDefaultMessage());
+            errors.add("El campo '" + error.getField() + "' " + error.getDefaultMessage());
         }
-        log.debug("Errores de validación: {}", errores);
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errores);
+        respuesta.put("errors", errors);
+        log.debug("Errores de validación: {}", errors);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuesta);
     }
 
     // 500 - Cualquier otro error (sin detalles internos)

@@ -4,6 +4,9 @@ import com.denkitronik.clienteservice.domain.entities.Cliente;
 import com.denkitronik.clienteservice.domain.entities.Region;
 import com.denkitronik.clienteservice.domain.services.IClienteService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,6 +26,13 @@ public class ClienteRestController {
     @GetMapping("/clientes")
     public ResponseEntity<List<Cliente>> listarClientes() {
         return ResponseEntity.ok(clienteService.findAll());
+    }
+
+    // GET /clientes/page/{page} -> clientes de 4 en 4
+    @GetMapping("/clientes/page/{page}")
+    public ResponseEntity<Page<Cliente>> listarClientesPaginados(@PathVariable Integer page) {
+        Pageable pageable = PageRequest.of(page, 4);
+        return ResponseEntity.ok(clienteService.findAll(pageable));
     }
 
     @GetMapping("/clientes/regiones")
