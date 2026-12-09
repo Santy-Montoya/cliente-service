@@ -11,6 +11,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.Date;
 import java.util.List;
@@ -136,5 +139,13 @@ class ClienteServiceImplTest {
     void clienteServiceExceptionGuardaElMensaje() {
         ClienteServiceException ex = new ClienteServiceException("fallo");
         assertEquals("fallo", ex.getMessage());
+    }
+
+    @Test
+    void findAllPaginadoDevuelveLaPagina() {
+        Pageable pageable = PageRequest.of(0, 4);
+        when(clienteDao.findAll(pageable))
+                .thenReturn(new PageImpl<>(List.of(crearCliente(1L, "Ana", "ana@mail.com"))));
+        assertEquals(1, clienteService.findAll(pageable).getTotalElements());
     }
 }

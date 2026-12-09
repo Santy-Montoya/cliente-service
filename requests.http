@@ -67,3 +67,8 @@ DELETE http://localhost:8080/api/v1/cliente-service/clientes/1
 
 ### Verificar que ya no existe (debe dar 404)
 GET http://localhost:8080/api/v1/cliente-service/clientes/1
+
+###
+
+### Listar clientes paginados (página 0, de 4 en 4)
+GET http://localhost:8080/api/v1/cliente-service/clientes/page/0
