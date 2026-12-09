@@ -44,7 +44,7 @@ class ClienteServiceImplTest {
     @Test
     void findAllDevuelveLaLista() {
         when(clienteDao.findAll()).thenReturn(List.of(crearCliente(1L, "Ana", "ana@mail.com")));
-        assertEquals(1, clienteService.findAll().size());
+                        assertEquals(1, clienteService.findAll().size());
     }
 
     @Test
